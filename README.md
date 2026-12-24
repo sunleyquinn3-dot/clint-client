@@ -1,4 +1,4 @@
-# Clint Client 1.0.0 (Minecraft 1.21.11, Fabric)
+# Clint Client 1.2.0 (Minecraft 1.21.11, Fabric)
 
 A client-side base-finding client for singleplayer and private servers where you have permission.
 
@@ -8,7 +8,7 @@ compiled against Minecraft or played yet. The GitHub build is its first real com
 ## Build and install
 1. Upload `src`, `gradle.properties` and `README.md` to your repository and commit.
 2. Actions tab: wait for the green tick, then download `clintclient-jar` and extract it.
-3. In `mods`, delete older Clint jars and add `clintclient-1.0.0.jar`. Keep Fabric API.
+3. In `mods`, delete older Clint jars and add `clintclient-1.2.0.jar`. Keep Fabric API.
 
 ## Using it
 - **Right Shift** opens and closes the menu (change it in Options > Controls).
@@ -26,6 +26,9 @@ compiled against Minecraft or played yet. The GitHub build is its first real com
 | Stash Finder | Groups storage blocks; shows fullness only for containers you have opened |
 | Amethyst Finder | Each growth stage separately |
 | Plant Finder | Plant types, fully grown and berry filters |
+| Base Spots | Highlights chunks with little or no open space just above bedrock |
+| Auto Eat | Eats from the hotbar when hunger is low |
+| Auto Builder | Builds a `.litematic` bottom-up (see below) |
 | Player Radar | Loaded players, distance, direction, height, friends |
 | Freecam | Detached camera with speed, smoothing and distance limit |
 | Discoveries | Search, filter, sort, notes, confirm or dismiss, export and import |
@@ -35,6 +38,16 @@ compiled against Minecraft or played yet. The GitHub build is its first real com
 
 **Confidence:** scores only reach Unlikely, Possible or Likely. Definite appears only when you press
 **Confirm player-built**. No result proves a base exists.
+
+## Auto Builder
+1. Put the `.litematic` file in `.minecraft/schematics`.
+2. Open **Auto Builder**, click the file, stand on flat ground and press **Place here**.
+3. Check the blue preview and nudge it if needed. Gather the listed materials.
+4. Switch the module on and close the menu. Switch it off, or open the menu, to pause.
+
+It skips blocks that need a facing direction (stairs, doors, chests, furnaces, torches on walls),
+double slabs and fluids. It does not break wrong blocks, climb, scaffold, pathfind or buy.
+When a layer is out of reach, it tells you where to stand. Use singleplayer or a server that allows bots.
 
 ## Files
 Everything is in `.minecraft/config/clintclient/`:

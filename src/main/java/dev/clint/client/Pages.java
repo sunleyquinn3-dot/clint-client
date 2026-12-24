@@ -46,6 +46,10 @@ final class Pages {
             p.finder(BlockEsp.AMETHYST, Finders.crystals);
         } else if (module == Modules.PLANT) {
             p.finder(BlockEsp.PLANTS, Finders.plants);
+        } else if (module == Modules.SPOTS) {
+            p.spots();
+        } else if (module == Modules.BUILDER) {
+            p.builder();
         } else if (module == Modules.RADAR) {
             p.radar();
         } else if (module == Modules.DISCOVERIES) {
@@ -322,6 +326,75 @@ final class Pages {
                     add(Row.buttons(Row.button("Waypoint", () -> waypoint("Chunk " + c.x + " " + c.z,
                             "Chunk", c.dimension, c.x * 16 + 8, c.y, c.z * 16 + 8))));
                 });
+    }
+
+    private void spots() {
+        if (!SpotFinder.supported(client)) {
+            add(Row.text("The End has no bedrock floor.", Ui.MUTED));
+            return;
+        }
+        if (!Modules.SPOTS.enabled) {
+            add(Row.text("Turn this on to scan the chunks around you.", Ui.MUTED));
+            return;
+        }
+        var best = SpotFinder.best(client);
+        add(Row.heading(best.size() + " good of " + SpotFinder.scanned.size() + " chunks scanned"));
+        for (SpotFinder.Spot spot : best.stream().limit(30).toList()) {
+            int x = spot.x() * 16 + 8, z = spot.z() * 16 + 8;
+            add(Row.entry("X " + x + "  Z " + z + "  (" + spot.open() + " open)",
+                    Modules.SPOTS.get("color").color(), Math.round(SpotFinder.distance(client, spot)) + "m",
+                    () -> flip("s" + x + "," + z)));
+            if (expanded.contains("s" + x + "," + z)) {
+                add(Row.buttons(Row.button("Save as waypoint", () ->
+                        waypoint("Base spot", "Base spot", dimension(), x, spot.floor() + 1, z))));
+            }
+        }
+    }
+
+    private void builder() {
+        add(Row.heading("Status"));
+        add(Row.text(Builder.status, Ui.TEXT));
+        add(Row.heading("Schematics (.minecraft/schematics)"));
+        List<String> files = Builder.files();
+        if (files.isEmpty()) {
+            add(Row.text("Put a .litematic file in that folder.", Ui.MUTED));
+        }
+        for (String name : files) {
+            add(Row.entry(name, name.equals(Builder.loaded) ? Ui.accent() : Ui.TEXT, "load",
+                    () -> Builder.load(name)));
+        }
+        if (Builder.loaded.isEmpty()) {
+            return;
+        }
+        add(Row.buttons(Row.button("Place here", () ->
+                Builder.placeAt(client.player.blockPosition().offset(1, 0, 1)))));
+        if (!Builder.placed()) {
+            return;
+        }
+        BlockPos o = Builder.origin();
+        add(Row.buttons(Row.button("Clear preview", () -> {
+            Modules.BUILDER.enabled = false;
+            Builder.reset();
+        })));
+        if (!Builder.placed()) {
+            return;
+        }
+        if (Builder.blocked > 0) {
+            add(Row.text(Builder.blocked + " spots have a different block in the way.", 0xFFFF9800));
+        }
+        add(Row.text("Corner at X " + o.getX() + "  Y " + o.getY() + "  Z " + o.getZ(), Ui.MUTED));
+        add(Row.buttons(Row.button("X-", () -> Builder.nudge(-1, 0, 0)), Row.button("X+", () -> Builder.nudge(1, 0, 0)),
+                Row.button("Y-", () -> Builder.nudge(0, -1, 0)), Row.button("Y+", () -> Builder.nudge(0, 1, 0)),
+                Row.button("Z-", () -> Builder.nudge(0, 0, -1)), Row.button("Z+", () -> Builder.nudge(0, 0, 1))));
+        add(Row.heading("Still needed (you have / need)"));
+        Builder.remaining.forEach((id, need) -> {
+            int have = Builder.carried(client, id);
+            add(Row.text(BlockEsp.name(id) + ": " + have + " / " + need, have >= need ? Ui.TEXT : 0xFFFF9800));
+        });
+        if (!Builder.skipped.isEmpty()) {
+            add(Row.heading("Skipped (place these yourself)"));
+            Builder.skipped.forEach((name, n) -> add(Row.text(n + " x " + name, Ui.MUTED)));
+        }
     }
 
     private void radar() {

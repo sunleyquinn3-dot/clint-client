@@ -55,6 +55,11 @@ final class Draw {
         return shape.isEmpty() ? new AABB(pos) : shape.bounds().move(pos);
     }
 
+    private static double flatSqr(BlockPos a, BlockPos b) {
+        double dx = a.getX() - b.getX(), dz = a.getZ() - b.getZ();
+        return dx * dx + dz * dz;
+    }
+
     private static AABB bounds(List<BlockPos> members) {
         AABB all = new AABB(members.get(0));
         for (BlockPos pos : members) {
@@ -72,6 +77,8 @@ final class Draw {
             waypoints(client);
             players(client);
             chunkBoxes(client);
+            spots(client);
+            builder(client);
             groups(client);
             blockEsp(client);
             if (Modules.FREECAM.enabled && Modules.FREECAM.get("marker").on()) {
@@ -108,7 +115,7 @@ final class Draw {
         List<BlockPos> found = new ArrayList<>();
         for (Scanner.ChunkData data : Scanner.chunks.values()) {
             for (BlockPos pos : data.hits) {
-                double distance = pos.distSqr(player);
+                double distance = flatSqr(pos, player);
                 if (distance < min * min || distance > max * max) {
                     continue;
                 }
@@ -180,7 +187,7 @@ final class Draw {
         entries.stream().map(BlockEsp::choice).forEach(p -> colors.put(p.id, p.color));
         BlockPos player = client.player.blockPosition();
         for (Finders.Group group : groups) {
-            if (group.center().distSqr(player) > distance * distance) {
+            if (flatSqr(group.center(), player) > distance * distance) {
                 continue;
             }
             if (together) {
@@ -226,10 +233,39 @@ final class Draw {
             int color = marked ? m.get("c_marked").color()
                     : m.get("c_" + chunk.confidence().name().toLowerCase(java.util.Locale.ROOT)).color();
             double y = Math.floor(client.player.getY());
-            AABB box = new AABB(chunk.x * 16, y - half, chunk.z * 16, chunk.x * 16 + 16, y + half, chunk.z * 16 + 16);
+            AABB box = new AABB(chunk.x * 16, client.level.getMinY(), chunk.z * 16, chunk.x * 16 + 16, y + half, chunk.z * 16 + 16);
             if (box(box, alpha(color, m.get("opacity").num()), (float) m.get("width").num(), true,
                     m.get("fill_on").on() ? m.get("fill").num() : 0)) {
                 targets.add(new Target(box, 3, () -> Inspector.chunk(client, chunk)));
+            }
+        }
+    }
+
+    private static void spots(Minecraft client) {
+        if (!Modules.SPOTS.enabled) {
+            return;
+        }
+        int color = Modules.SPOTS.get("color").color();
+        for (SpotFinder.Spot spot : SpotFinder.best(client)) {
+            AABB box = new AABB(spot.x() * 16, spot.floor(), spot.z() * 16,
+                    spot.x() * 16 + 16, spot.top(), spot.z() * 16 + 16);
+            if (!box(box, color, 2, true, 0.08)) {
+                return;
+            }
+            targets.add(new Target(box, 4, () -> List.of("Base spot", "Chunk " + spot.x() + ", " + spot.z(),
+                    "Open blocks: " + spot.open(), "Y " + spot.floor() + " to " + (spot.top() - 1),
+                    "Distance: " + Math.round(SpotFinder.distance(client, spot)) + " blocks")));
+        }
+    }
+
+    /** Preview of the next blocks the builder will place. */
+    private static void builder(Minecraft client) {
+        if (!Builder.placed()) {
+            return;
+        }
+        for (Builder.Job job : Builder.layer.stream().limit(200).toList()) {
+            if (client.level.getBlockState(job.pos()).canBeReplaced()) {
+                box(new AABB(job.pos()), 0xFF40C4FF, 1.5f, true, 0.08);
             }
         }
     }

@@ -39,7 +39,7 @@ final class Modules {
             Setting.number("fill", "Fill opacity", 0.10, 0.05, 0.6, 0.05, "Fill strength."),
             Setting.number("opacity", "Outline opacity", 1.0, 0.1, 1.0, 0.1, "Outline strength."),
             Setting.number("width", "Outline thickness", 2, 1, 8, 0.5, "Line width."),
-            Setting.number("height", "Box height", 32, 1, 384, 8, "Blocks tall, centred on your height."),
+            Setting.number("height", "Box height", 32, 1, 384, 8, "Reaches bedrock; this sets the top above you."),
             Setting.number("distance", "Render distance", 192, 32, 512, 16, "In blocks."),
             Setting.number("expire", "Forget after minutes", 30, 1, 240, 1, "Drops old unloaded results."),
             Setting.color("c_unlikely", "Unlikely colour", 0xFF9E9E9E, "Grey by default."),
@@ -68,6 +68,24 @@ final class Modules {
             Setting.toggle("grown", "Fully grown only", false, "For plants with an age."),
             Setting.toggle("berries", "Cave vines with berries only", false, "Skips empty vines."),
             Setting.number("distance", "Render distance", 64, 16, 256, 16, "In blocks."));
+
+    static final Module SPOTS = add("base_spots", "Base Spots", true,
+            "Marks chunks with no tunnels or caves just above bedrock.").add(
+            Setting.number("height", "Blocks above bedrock to check", 20, 4, 64, 1, "Depth of the layer."),
+            Setting.number("open", "Allowed open blocks", 16, 0, 512, 4, "0 means completely solid."),
+            Setting.number("radius", "Scan radius (chunks)", 8, 1, 16, 1, "Capped by render distance."),
+            Setting.color("color", "Highlight colour", 0xFF66BB6A, "Colour of good chunks."));
+
+    static final Module EAT = add("auto_eat", "Auto Eat", true,
+            "Eats from your hotbar when hunger is low. Skips harmful food and golden apples.").add(
+            Setting.number("below", "Eat at hunger", 14, 1, 19, 1, "20 is full."));
+
+    static final Module BUILDER = add("builder", "Auto Builder", true,
+            "Builds a .litematic from the bottom up. You supply the materials.").add(
+            Setting.number("delay", "Ticks between blocks", 4, 1, 20, 1, "Higher is slower and steadier."),
+            Setting.number("reach", "Reach", 4.0, 2.0, 4.5, 0.25, "In blocks."),
+            Setting.toggle("walk", "Walk to blocks", true, "Straight lines on safe ground only."),
+            Setting.number("health", "Stop below health", 10, 1, 19, 1, "20 is full."));
 
     static final Module RADAR = add("player_radar", "Player Radar", true,
             "Lists players your game currently has loaded.").add(

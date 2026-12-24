@@ -75,6 +75,11 @@ public final class ClintClient implements ClientModInitializer {
     private static void resetWorldState() {
         Scanner.clear();
         Finders.clear();
+        SpotFinder.clear();
+        Builder.reset();
+        Builder.stop(Minecraft.getInstance());
+        AutoEat.stop(Minecraft.getInstance());
+        Modules.BUILDER.enabled = false;
         Draw.clear();
         Radar.clear();
     }
@@ -119,6 +124,9 @@ public final class ClintClient implements ClientModInitializer {
             Scanner.tick(client);
         });
         guard("finders", () -> Finders.tick(client));
+        guard("spots", () -> SpotFinder.tick(client));
+        guard("eat", () -> AutoEat.tick(client));
+        guard("builder", () -> Builder.tick(client));
         guard("freecam", () -> Freecam.tick(client));
         guard("radar", () -> Radar.tick(client));
         guard("inspector", () -> Inspector.tick(client));
