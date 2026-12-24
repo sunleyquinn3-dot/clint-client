@@ -6,6 +6,7 @@
   "description": "Base-finding client for singleplayer and authorised servers.",
   "environment": "client",
   "entrypoints": { "client": ["dev.clint.client.ClintClient"] },
+  "mixins": ["clintclient.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "1.21.11",
