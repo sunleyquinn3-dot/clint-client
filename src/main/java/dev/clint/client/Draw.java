@@ -79,6 +79,11 @@ final class Draw {
             chunkBoxes(client);
             spots(client);
             builder(client);
+            BlockPos[] dig = Digger.bounds();
+            if (dig != null) {
+                box(new AABB(dig[0].getX(), dig[0].getY(), dig[0].getZ(), dig[1].getX() + 1,
+                        dig[1].getY() + 1, dig[1].getZ() + 1), 0xFFFF5252, 2f, true, 0.04);
+            }
             groups(client);
             blockEsp(client);
             if (Modules.FREECAM.enabled && Modules.FREECAM.get("marker").on()) {

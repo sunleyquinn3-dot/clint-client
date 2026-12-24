@@ -80,6 +80,7 @@ public final class ClintClient implements ClientModInitializer {
         Builder.stop(Minecraft.getInstance());
         AutoEat.stop(Minecraft.getInstance());
         Modules.BUILDER.enabled = false;
+        Digger.reset();
         Draw.clear();
         Radar.clear();
     }
@@ -127,6 +128,7 @@ public final class ClintClient implements ClientModInitializer {
         guard("spots", () -> SpotFinder.tick(client));
         guard("eat", () -> AutoEat.tick(client));
         guard("builder", () -> Builder.tick(client));
+        guard("digger", () -> Digger.tick(client));
         guard("freecam", () -> Freecam.tick(client));
         guard("radar", () -> Radar.tick(client));
         guard("inspector", () -> Inspector.tick(client));

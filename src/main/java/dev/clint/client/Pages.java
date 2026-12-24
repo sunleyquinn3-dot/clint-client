@@ -1,5 +1,8 @@
 package dev.clint.client;
 
+import net.minecraft.world.phys.BlockHitResult;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -50,6 +53,8 @@ final class Pages {
             p.spots();
         } else if (module == Modules.BUILDER) {
             p.builder();
+        } else if (module == Modules.DIGGER) {
+            p.digger();
         } else if (module == Modules.RADAR) {
             p.radar();
         } else if (module == Modules.DISCOVERIES) {
@@ -395,6 +400,33 @@ final class Pages {
             add(Row.heading("Skipped (place these yourself)"));
             Builder.skipped.forEach((name, n) -> add(Row.text(n + " x " + name, Ui.MUTED)));
         }
+    }
+
+    private void digger() {
+        add(Row.heading("Status"));
+        add(Row.text(Digger.status, Ui.TEXT));
+        add(Row.heading("Corners (x y z)"));
+        corner(1, () -> Digger.first, t -> Digger.first = t);
+        corner(2, () -> Digger.second, t -> Digger.second = t);
+        add(Row.buttons(Row.button("Clear corners", Digger::reset)));
+    }
+
+    private void corner(int number, Supplier<String> value, Consumer<String> changed) {
+        Consumer<String> set = t -> {
+            if (!t.equals(value.get())) {
+                changed.accept(t);
+                Digger.changed();
+            }
+        };
+        add(Row.field(screen, "corner" + number, "Corner " + number, value, set));
+        add(Row.buttons(
+                Row.button("Use block I'm looking at", () -> {
+                    if (client.hitResult instanceof BlockHitResult hit
+                            && !client.level.getBlockState(hit.getBlockPos()).isAir()) {
+                        set.accept(Digger.text(hit.getBlockPos()));
+                    }
+                }),
+                Row.button("Use where I stand", () -> set.accept(Digger.text(client.player.blockPosition())))));
     }
 
     private void radar() {

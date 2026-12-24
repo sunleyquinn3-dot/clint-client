@@ -46,9 +46,7 @@ final class Builder {
     private static List<Part> parts = List.of();
     private static BlockPos origin;
     private static final Set<BlockPos> attempted = new HashSet<>();
-    private static int wait, sinceSurvey, sinceRetry, stuck;
-    private static double lastX, lastZ;
-    private static boolean walking;
+    private static int wait, sinceSurvey, sinceRetry;
 
     static Path folder() {
         return FabricLoader.getInstance().getGameDir().resolve("schematics");
@@ -129,11 +127,7 @@ final class Builder {
     }
 
     static void stop(Minecraft client) {
-        if (walking) {
-            client.options.keyUp.setDown(false);
-            client.options.keyJump.setDown(false);
-            walking = false;
-        }
+        Walker.stop(client);
     }
 
     private static String reason(Litematic.Cell cell, Block block) {
@@ -255,7 +249,9 @@ final class Builder {
 
     static void tick(Minecraft client) {
         if (!Modules.BUILDER.enabled) {
-            stop(client);
+            if (!Modules.DIGGER.enabled) {
+                stop(client);
+            }
             return;
         }
         if (origin == null) {
@@ -344,44 +340,13 @@ final class Builder {
             stop(client);
             status = "Can't place the next block: nothing to place it against.";
         } else if (Modules.BUILDER.get("walk").on()) {
-            walk(client, nearest, best);
+            String where = "X " + nearest.pos.getX() + " Y " + nearest.pos.getY() + " Z " + nearest.pos.getZ();
+            status = Walker.towards(client, nearest.pos) ? "Walking to the next block"
+                    : "Can't walk there. Move near " + where;
         } else {
             status = "Move closer to X " + nearest.pos.getX() + " Y " + nearest.pos.getY()
                     + " Z " + nearest.pos.getZ();
         }
     }
 
-    private static void walk(Minecraft client, Job target, double distance) {
-        var player = client.player;
-        double dx = target.pos.getX() + 0.5 - player.getX(), dz = target.pos.getZ() + 0.5 - player.getZ();
-        double flat = Math.sqrt(dx * dx + dz * dz);
-        double moved = Math.abs(player.getX() - lastX) + Math.abs(player.getZ() - lastZ);
-        lastX = player.getX();
-        lastZ = player.getZ();
-        stuck = walking && moved < 0.02 ? stuck + 1 : 0;
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        double step = Math.toRadians(yaw);
-        BlockPos ahead = BlockPos.containing(player.getX() - Math.sin(step) * 0.8, player.getY() - 0.2,
-                player.getZ() + Math.cos(step) * 0.8);
-        // Never step where there is nothing solid within two blocks below, or where there is fluid.
-        boolean safe = false;
-        for (int down = 0; down <= 2 && !safe; down++) {
-            BlockState below = client.level.getBlockState(ahead.below(down));
-            if (!below.getFluidState().isEmpty()) {
-                break;
-            }
-            safe = !below.canBeReplaced();
-        }
-        if (flat < 1.5 || stuck > 40 || !safe) {
-            stop(client);
-            status = "Can't walk there. Move near X " + target.pos.getX() + " Y " + target.pos.getY()
-                    + " Z " + target.pos.getZ();
-            return;
-        }
-        walking = true;
-        player.setYRot(yaw);
-        client.options.keyUp.setDown(true);
-        client.options.keyJump.setDown(player.horizontalCollision);
-        status = "Walking to the next block (" + Math.round(distance) + "m)";
-    }
 }

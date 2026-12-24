@@ -1,4 +1,4 @@
-# Clint Client 1.2.0 (Minecraft 1.21.11, Fabric)
+# Clint Client 1.3.0 (Minecraft 1.21.11, Fabric)
 
 A client-side base-finding client for singleplayer and private servers where you have permission.
 
@@ -8,7 +8,7 @@ compiled against Minecraft or played yet. The GitHub build is its first real com
 ## Build and install
 1. Upload `src`, `gradle.properties` and `README.md` to your repository and commit.
 2. Actions tab: wait for the green tick, then download `clintclient-jar` and extract it.
-3. In `mods`, delete older Clint jars and add `clintclient-1.2.0.jar`. Keep Fabric API.
+3. In `mods`, delete older Clint jars and add `clintclient-1.3.0.jar`. Keep Fabric API.
 
 ## Using it
 - **Right Shift** opens and closes the menu (change it in Options > Controls).
@@ -29,6 +29,7 @@ compiled against Minecraft or played yet. The GitHub build is its first real com
 | Base Spots | Highlights chunks with little or no open space just above bedrock |
 | Auto Eat | Eats from the hotbar when hunger is low |
 | Auto Builder | Builds a `.litematic` bottom-up (see below) |
+| Auto Digger | Digs out the space between two corners (see below) |
 | Player Radar | Loaded players, distance, direction, height, friends |
 | Freecam | Detached camera with speed, smoothing and distance limit |
 | Discoveries | Search, filter, sort, notes, confirm or dismiss, export and import |
@@ -48,6 +49,14 @@ compiled against Minecraft or played yet. The GitHub build is its first real com
 It skips blocks that need a facing direction (stairs, doors, chests, furnaces, torches on walls),
 double slabs and fluids. It does not break wrong blocks, climb, scaffold, pathfind or buy.
 When a layer is out of reach, it tells you where to stand. Use singleplayer or a server that allows bots.
+
+## Auto Digger
+1. Open **Auto Digger** and set both corners (type `x y z`, or use the buttons).
+2. Put tools in your hotbar, switch the module on and close the menu. Keep the game window focused.
+
+It digs top layer first, walks by itself and picks the tool. It leaves bedrock, chests, spawners and any
+block touching water or lava. It stops on low health, a full inventory or no suitable tool. It walks in
+straight lines, so deep or awkward shapes can leave blocks it can't reach. Limit: 100,000 blocks.
 
 ## Files
 Everything is in `.minecraft/config/clintclient/`:

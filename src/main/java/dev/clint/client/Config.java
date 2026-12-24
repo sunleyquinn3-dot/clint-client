@@ -150,7 +150,7 @@ final class Config {
                 if (m == null) {
                     continue;
                 }
-                if (module.toggleable && module != Modules.FREECAM && module != Modules.BUILDER && m.has("enabled")) {
+                if (module.toggleable && module != Modules.FREECAM && module != Modules.BUILDER && module != Modules.DIGGER && m.has("enabled")) {
                     module.enabled = m.get("enabled").getAsBoolean();
                 }
                 if (m.has("key")) {

@@ -87,6 +87,12 @@ final class Modules {
             Setting.toggle("walk", "Walk to blocks", true, "Straight lines on safe ground only."),
             Setting.number("health", "Stop below health", 10, 1, 19, 1, "20 is full."));
 
+    static final Module DIGGER = add("digger", "Auto Digger", true,
+            "Digs out the space between two corners by itself, top layer first.").add(
+            Setting.number("reach", "Reach", 4.0, 2.0, 4.5, 0.25, "In blocks."),
+            Setting.number("health", "Stop below health", 10, 1, 19, 1, "20 is full."),
+            Setting.toggle("full", "Stop when inventory is full", true, "Otherwise drops are left behind."));
+
     static final Module RADAR = add("player_radar", "Player Radar", true,
             "Lists players your game currently has loaded.").add(
             Setting.number("radius", "Radius", 128, 16, 512, 16, "In blocks."),
