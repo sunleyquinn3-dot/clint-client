@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "clintclient",
+  "version": "${version}",
+  "name": "Clint Client",
+  "description": "Base-finding client for singleplayer and authorised servers.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.clint.client.ClintClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
